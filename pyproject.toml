@@ -1,6 +1,6 @@
 [project]
 name = "benchmarker"
-version = "2.3.6"
+version = "2.3.7"
 description = "Benchmark and tuning tool for local GGUF models on GPU PCs"
 readme = "README.md"
 license = { text = "MIT" }

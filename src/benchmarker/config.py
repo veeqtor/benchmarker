@@ -16,7 +16,7 @@ from benchmarker.progress import warn
 from benchmarker.utils import tilde
 
 # ── Paths and state (module-level, like the original monolithic script) ──
-VERSION = "2.3.6"
+VERSION = "2.3.7"
 
 
 def _find_project_root():

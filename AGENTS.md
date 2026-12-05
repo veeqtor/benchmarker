@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository.
 
 ## Project
 
-`benchmarker` — CLI that benchmarks local GGUF models on AMD-GPU (ROCm) Linux boxes using llama.cpp, finds the best settings per model, verifies long-context accuracy, and writes a llama-swap config. **Stdlib-only: zero runtime dependencies.** User docs: [README.md](README.md). Refactor history and module-dependency diagram: [docs/implementation-plan.md](docs/implementation-plan.md).
+`benchmarker` — CLI that benchmarks local GGUF models on AMD-GPU (ROCm) Linux boxes using llama.cpp, finds the best settings per model, verifies long-context accuracy, and writes a llama-swap config. **Stdlib-only: zero runtime dependencies.** User docs: [README.md](README.md). Domain terms: [GLOSSARY.md](GLOSSARY.md). Recorded decisions: [docs/adr/](docs/adr/).
 
 ## Commands
 

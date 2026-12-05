@@ -2,7 +2,53 @@
 
 One tool for all GGUF models on the GPU PC. It reads each model's architecture, layers, experts and native context from the GGUF file. It finds the image encoder (`mmproj`) of vision models and tests text and images. It writes a ready llama-swap config from the results.
 
-Requirements: Python 3.11 or later, llama.cpp (`llama-server`, `llama-bench`), an AMD GPU. No extra Python packages.
+Requirements: Linux with an AMD GPU (ROCm), llama.cpp built with `llama-server` and `llama-bench`, and Python 3.11 or later. No extra Python packages — the standard library only.
+
+## Install
+
+Pick one of the two routes below. Both give you a `benchmarker` command; `python -m benchmarker` works everywhere in place of `benchmarker`.
+
+### A. Install the wheel (a machine that only runs benchmarks)
+
+```bash
+mkdir -p ~/llm-tests && cd ~/llm-tests
+# download the wheel from the Releases page, then:
+uv tool install ./benchmarker-2.3.6-py3-none-any.whl
+uv tool update-shell                     # puts ~/.local/bin on PATH (once)
+benchmarker --version
+```
+
+`pip install ./benchmarker-2.3.6-py3-none-any.whl` works too. Wheels are built by CI on `main` and on every `v*` tag.
+
+### B. Install from a clone (to change the rules, or to develop)
+
+```bash
+git clone https://github.com/veeqtor/benchmarker.git
+cd benchmarker
+uv venv                                  # a clone has no environment yet
+uv pip install -e . pytest              # editable: edits take effect at once
+uv run benchmarker --version
+uv run pytest tests/                    # the rules, under a second
+```
+
+Then run `benchmarker` from your working folder as in route A. From a clone, prefix with `uv run` unless you have activated `.venv`.
+
+`uv` is optional. With plain pip: `python -m venv .venv && . .venv/bin/activate && pip install -e . pytest`.
+
+### Then: run it from your own folder
+
+`models.toml` and `results/` are created in the **folder you run the command from**. Make a working folder and stay in it:
+
+```bash
+mkdir -p ~/llm-tests && cd ~/llm-tests
+benchmarker doctor        # paths, GPU, flags, VRAM, API key: every line OK or WARN, no FAIL
+benchmarker init          # scan the models folder and write models.toml
+benchmarker info          # what it found: architecture, layers, experts, native context, vision
+```
+
+Paths are found automatically: llama.cpp in `/opt/llama.cpp`, `~/llama.cpp` or `/usr/local/llama.cpp`; models in `/srv/models`, `~/models` or `~/.cache/llama.cpp`. Override in `models.toml` `[defaults]`, with `BENCHMARKER_LLAMA_DIR` / `BENCHMARKER_MODELS_DIR` / `BENCHMARKER_BACKEND` / `BENCHMARKER_CONFIG` / `BENCHMARKER_RESULTS`, or per command with `--llama-dir`, `--models-dir`, `--backend`, `--config`, `--results`.
+
+`doctor` needs Linux and an AMD GPU. It reports `FAIL` on any machine without them, which is expected — the benchmark itself only makes sense on the GPU box.
 
 ## What is new in 2.3
 
@@ -20,27 +66,29 @@ Version 2.2 rejected a context after one wrong value at 90% fill. This hid conte
 | Fixes                                           | A context with only request errors can no longer win over a context that passed. Server logs go to `results/logs/` (not `/tmp`)                               |
 | `report` and `swap`                             | Judge saved results with the current rules. Use `--profile` to compare profiles without a new sweep                                                           |
 | Progress display                                | Every line has a tag with model, phase and step. `status` shows the run from a second terminal (see "Progress")                                               |
-| `tests/`                                        | 105 pytest tests for the rules, progress display, and config — `python3 -m pytest tests/`                            |
+| `tests/`                                        | 110 pytest tests for the rules, progress display, and config — `uv run pytest tests/`                             |
 
 History: 2.2 cache choice by speed at depth. 2.1 stepwise accuracy search. 2.0 automatic paths, vision tests, `doctor`, `swap --install`.
 
-## Install
+## First run
+
+From `~/llm-tests`, after `doctor` and `init`:
 
 ```bash
-mkdir -p ~/llm-tests && cd ~/llm-tests
-# clone or copy the benchmarker package
-uv pip install -e .                    # installs benchmarker CLI
-python -m benchmarker doctor           # all lines must be OK or WARN, no FAIL
-python -m benchmarker init             # scans the models folder and writes models.toml
-python -m benchmarker info             # check what it found
+benchmarker sweep <model-name> --stop-swap          # one model, speed only: minutes
+benchmarker report                                  # write results/report-<run_id>.md
+benchmarker swap --install                          # back up and install the llama-swap config
 ```
+
+Start with one model. `sweep all --accuracy` fills contexts of 65K–98K tokens and takes overnight; `--quick --skip-tune` is the fast check after a llama.cpp update. `--stop-swap` and `swap --install` use `sudo`.
 
 ## Tests
 
 ```bash
-uv pip install -e . pytest             # or: uv add --dev pytest
-uv run pytest tests/ -v                # 105 tests, all must pass
+uv run pytest tests/ -v                # 110 tests, all must pass, under a second
 ```
+
+No test touches the network or starts a real llama.cpp process, so the suite runs on any machine — a laptop, macOS, or CI.
 
 ## Profiles
 

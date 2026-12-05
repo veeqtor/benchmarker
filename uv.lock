@@ -1,17 +1,21 @@
 version = 1
 revision = 5
-requires-python = ">=3.14"
+requires-python = ">=3.11"
 
 [[package]]
 name = "benchmarker"
-version = "0.1.0"
+version = "2.3.6"
 source = { editable = "." }
-dependencies = [
+
+[package.dev-dependencies]
+dev = [
     { name = "pytest" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pytest", specifier = ">=9.2.0" }]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=8.0" }]
 
 [[package]]
 name = "colorama"

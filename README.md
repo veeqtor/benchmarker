@@ -20,7 +20,7 @@ Version 2.2 rejected a context after one wrong value at 90% fill. This hid conte
 | Fixes                                           | A context with only request errors can no longer win over a context that passed. Server logs go to `results/logs/` (not `/tmp`)                               |
 | `report` and `swap`                             | Judge saved results with the current rules. Use `--profile` to compare profiles without a new sweep                                                           |
 | Progress display                                | Every line has a tag with model, phase and step. `status` shows the run from a second terminal (see "Progress")                                               |
-| `tests/`                                        | 45 pytest tests for the rules, progress display, and config — `python3 -m pytest tests/`                              |
+| `tests/`                                        | 105 pytest tests for the rules, progress display, and config — `python3 -m pytest tests/`                            |
 
 History: 2.2 cache choice by speed at depth. 2.1 stepwise accuracy search. 2.0 automatic paths, vision tests, `doctor`, `swap --install`.
 
@@ -38,8 +38,8 @@ python -m benchmarker info             # check what it found
 ## Tests
 
 ```bash
-uv pip install -e ".[dev]"             # or: uv add --dev pytest
-uv run pytest tests/ -v                # 45 tests, all must pass
+uv pip install -e . pytest             # or: uv add --dev pytest
+uv run pytest tests/ -v                # 105 tests, all must pass
 ```
 
 ## Profiles
